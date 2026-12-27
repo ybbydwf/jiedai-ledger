@@ -51,6 +51,7 @@
 ├── VERSION                 # 版本号
 ├── index.php               # 首页
 ├── search.php              # 明细查询页
+├── favicon.ico             # 站点图标
 ├── .htaccess               # Apache 根目录防护
 ├── nginx.htaccess          # Nginx 防护规则参考
 ├── api/                    # JSON 接口（鉴权 + CSRF）
@@ -67,7 +68,8 @@
 │   └── auth.php            # 口令哈希、会话与鉴权
 ├── assets/
 │   ├── css/                # app / auth / manage / search 样式
-│   └── js/                 # app / auth / manage / search 脚本
+│   ├── js/                 # app / auth / manage / search 脚本
+│   └── img/logo.png        # 顶栏与登录页品牌图标
 ├── data/                   # 运行时数据目录（不纳入版本控制）
 │   ├── .htaccess           # 拒绝 Web 直访
 │   └── index.php           # 拒绝 Web 直访

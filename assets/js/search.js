@@ -211,13 +211,15 @@
             const reps = l.repayments || [];
             const repTitle = isOut ? '回款' : '还款';
             const settled = Number(l.balance_cents) <= 0;
+            const initial = esc((l.contact_name || '?').trim().charAt(0) || '?');
             return `<article class="q-card ${isOut ? 'dir-out' : 'dir-in'}">
                 <div class="q-top">
+                    <div class="q-avatar">${initial}</div>
                     <div class="q-main">
                         <div class="q-head">
-                            <span class="dir-tag ${isOut ? 'out' : 'in'}">${isOut ? '借出' : '借入'}</span>
                             <span class="q-name">${esc(l.contact_name)}</span>
                             <span class="q-phone">${esc(l.contact_phone)}</span>
+                            <span class="dir-tag ${isOut ? 'out' : 'in'}">${isOut ? '借出' : '借入'}</span>
                             <span class="q-no">${esc(l.loan_no)}</span>
                         </div>
                         <div class="q-line">
@@ -289,22 +291,21 @@
         const root = $('#modal-root');
         const mask = document.createElement('div');
         mask.className = 'modal-mask';
-        const entry = (scope, title, desc) => {
+        const entry = (scope, title) => {
             const p = new URLSearchParams(params);
             p.set('format', 'csv');
             p.set('scope', scope);
             return `<a class="export-entry" href="api/search.php?${p.toString()}" download>
-                        <b>${title}</b><span>${desc}</span>
+                        <b>${title}</b>
                     </a>`;
         };
         mask.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
             <div class="modal-head"><h3>导出 CSV</h3><button type="button" class="modal-close" aria-label="关闭">×</button></div>
             <div class="modal-body">
-                <p class="form-hint" style="margin:0 0 12px">按当前查询条件导出全量数据（不受分页限制），UTF-8 编码，可直接用 Excel 打开对账。</p>
                 <div class="export-grid">
-                    ${entry('loans', '单据明细', '含总额、已收/已还、剩余、支付方式与状态')}
-                    ${entry('repayments', '还款流水', '按还款日期倒序，含支付方式与备注')}
-                    ${entry('all', '对账流水（全部）', '单据与还款合并为一张按日期倒序的流水表')}
+                    ${entry('loans', '单据明细')}
+                    ${entry('repayments', '还款流水')}
+                    ${entry('all', '对账流水（全部）')}
                 </div>
             </div>
         </div>`;

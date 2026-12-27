@@ -105,7 +105,7 @@
                     <div class="form-row">
                         <label>姓名<span class="req">*</span></label>
                         <input class="form-control" name="name" data-field="1" data-enter-custom="1"
-                               autocomplete="off" placeholder="输入姓名或手机号联想，无候选按回车新增"
+                               autocomplete="off" placeholder="姓名或手机号"
                                value="${esc(contact ? contact.name : '')}">
                     </div>
                     <div class="form-row">
@@ -113,7 +113,6 @@
                         <input class="form-control" name="phone" data-field="2" inputmode="tel"
                                autocomplete="off" placeholder="手机 / 座机 / 短号 / 国际号码" value="${esc(contact ? contact.phone : '')}">
                     </div>
-                    <p class="m-hint">↑↓ 选择数据库已有联系人、回车确认；无候选则按新增处理。支持手机号、座机、短号与国际号码，数据仅存于本地 SQLite 数据库。</p>
                     <div class="modal-foot-inline">
                         <button type="button" class="btn btn-ghost" data-cancel>取消</button>
                         <button type="submit" class="btn btn-primary" data-save>${isEdit ? '保存修改' : '新增联系人'}</button>
@@ -233,7 +232,6 @@
                         <button type="button" class="btn btn-primary" data-create>立即生成备份</button>
                         <button type="button" class="btn btn-ghost" data-upload>上传备份恢复</button>
                     </div>
-                    <p class="m-hint">备份为 SQLite 一致性快照，存放在本地 data/backups 目录。恢复前会自动为当前数据生成一份安全快照。</p>
                     <div class="m-list" style="margin-top:10px">${items.length ? items.map((b) => `
                         <div class="m-row">
                             <div class="m-row-main">
@@ -245,7 +243,7 @@
                                 <button type="button" class="m-btn success" data-restore="${esc(b.name)}">恢复</button>
                                 <button type="button" class="m-btn danger" data-del="${esc(b.name)}">删除</button>
                             </div>
-                        </div>`).join('') : '<div class="m-empty">暂无备份，点击「立即生成备份」创建</div>'}</div>`,
+                        </div>`).join('') : '<div class="m-empty">暂无备份</div>'}</div>`,
                 onMount(mask, closeModal) {
                     mask.querySelector('[data-create]').addEventListener('click', async () => {
                         try {
@@ -263,7 +261,6 @@
                                         <label>备份文件（.db）<span class="req">*</span></label>
                                         <input class="form-control" type="file" name="file" accept=".db" data-field="1" data-enter-custom="1">
                                     </div>
-                                    <p class="m-hint">恢复会覆盖当前全部联系人、单据与还款明细，恢复前自动生成安全快照。</p>
                                     <div class="modal-foot-inline">
                                         <button type="button" class="btn btn-ghost" data-cancel>取消</button>
                                         <button type="submit" class="btn btn-primary" data-save>上传并恢复</button>
@@ -461,8 +458,7 @@
                         <thead><tr><th>支付方式</th><th>借出</th><th>借入</th><th>回款</th><th>还款</th><th>流入</th><th>流出</th><th>净额</th></tr></thead>
                         <tbody>${rows.map((r) => rowHtml(r, false)).join('') || '<tr><td colspan="8" class="m-empty">暂无数据</td></tr>'}
                         ${rows.length ? rowHtml({ ...total, label: '合计' }, true) : ''}</tbody>
-                    </table></div>
-                    <p class="m-hint">口径：借出付款与借入还款计为流出；借入收款与借出回款计为流入；净额 = 流入 − 流出。按每笔单据/还款登记的支付方式统计，与剩余待收待还无关。</p>`,
+                    </table></div>`,
                 onMount(mask) {
                     mask.querySelectorAll('[data-view]').forEach((btn) => {
                         btn.addEventListener('click', () => { view = btn.dataset.view; render(); });
@@ -479,16 +475,19 @@
         if (status !== 'OK' || !window.AppUI) return;
         window.AppUI.openPayStats = openPayStats;
         document.querySelector('#btn-manage')?.addEventListener('click', () => {
+            const versionMeta = document.querySelector('meta[name="app-version"]');
+            const version = versionMeta ? versionMeta.content : '';
             window.AppUI.openModal({
                 title: '系统管理',
                 bodyHtml: `
                     <div class="manage-grid">
-                        <button type="button" class="manage-entry" data-m="contacts"><b>联系人管理</b><span>新增、修改、删除联系人档案</span></button>
-                        <button type="button" class="manage-entry" data-m="backups"><b>备份与恢复</b><span>生成快照、下载、上传恢复</span></button>
-                        <button type="button" class="manage-entry" data-m="trash"><b>回收站</b><span>恢复误删单据与还款明细</span></button>
-                        <button type="button" class="manage-entry" data-m="audit"><b>操作日志</b><span>查看全部账目变更记录</span></button>
-                        <button type="button" class="manage-entry" data-m="stats"><b>支付方式统计</b><span>按微信、支付宝、现金等查看收支</span></button>
-                    </div>`,
+                        <button type="button" class="manage-entry" data-m="contacts"><b>联系人管理</b></button>
+                        <button type="button" class="manage-entry" data-m="backups"><b>备份与恢复</b></button>
+                        <button type="button" class="manage-entry" data-m="trash"><b>回收站</b></button>
+                        <button type="button" class="manage-entry" data-m="audit"><b>操作日志</b></button>
+                        <button type="button" class="manage-entry" data-m="stats"><b>支付方式统计</b></button>
+                    </div>
+                    <div class="manage-version">借贷本 v${esc(version)}</div>`,
                 onMount(mask, closeModal) {
                     mask.querySelectorAll('[data-m]').forEach((btn) => {
                         btn.addEventListener('click', async () => {

@@ -11,9 +11,8 @@
     gate.hidden = true;
     gate.innerHTML = `
         <div class="auth-card">
-            <div class="auth-logo">账</div>
+            <img class="auth-logo" src="assets/img/logo.png" alt="借贷本">
             <h2 class="auth-title" data-title>访问验证</h2>
-            <p class="auth-desc" data-desc></p>
             <form class="auth-form" novalidate>
                 <div class="auth-field">
                     <label for="auth-pass" data-pass-label>访问口令</label>
@@ -42,9 +41,6 @@
         gate.hidden = false;
         const isSetup = mode === 'SETUP';
         gate.querySelector('[data-title]').textContent = isSetup ? '首次使用 · 设置访问口令' : '访问验证';
-        gate.querySelector('[data-desc]').textContent = isSetup
-            ? '本机台账包含姓名、手机号与借贷明细，请设置 6 位以上口令后使用。口令保存在本地数据库中。'
-            : '请输入访问口令以查看和编辑借贷台账。';
         gate.querySelector('[data-pass-label]').textContent = isSetup ? '设置访问口令' : '访问口令';
         confirmWrap.hidden = !isSetup;
         submitBtn.textContent = isSetup ? '设置并进入' : '进入';

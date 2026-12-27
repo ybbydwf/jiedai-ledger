@@ -11,6 +11,8 @@ db();
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
     <title>明细查询 · 借贷本</title>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="assets/img/logo.png">
     <link rel="stylesheet" href="assets/css/auth.css">
     <link rel="stylesheet" href="assets/css/app.css">
     <link rel="stylesheet" href="assets/css/search.css">
@@ -20,9 +22,11 @@ db();
         <div class="topbar-inner">
             <div class="topbar-left">
                 <a class="back-link" href="index.php">← 返回</a>
-                <h1>明细查询</h1>
+                <img class="topbar-brand" src="assets/img/logo.png" alt="借贷本">
+                <div class="topbar-titles">
+                    <h1>明细查询</h1>
+                </div>
             </div>
-            <span class="topbar-sub">按姓名 / 手机号查应收应付 · v<?= htmlspecialchars(APP_VERSION, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
     </header>
 
@@ -32,13 +36,12 @@ db();
                 <div class="query-bar">
                     <div class="suggest-wrap query-input">
                         <input class="form-control" name="q" data-field="1" data-enter-custom="1"
-                               autocomplete="off" placeholder="姓名或手机号，可留空">
+                               autocomplete="off" placeholder="姓名或手机号">
                         <div class="suggest-list" data-suggest hidden></div>
                     </div>
                     <button type="button" class="btn btn-out query-btn" data-query="OUT">应收</button>
                     <button type="button" class="btn btn-in query-btn" data-query="IN">应付</button>
                 </div>
-                <div class="form-hint">↑↓ 选择候选、回车确认；确认后点「应收」或「应付」查询此人全部账单，不输入则查询全部</div>
             </form>
         </section>
 

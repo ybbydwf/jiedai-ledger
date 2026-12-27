@@ -343,9 +343,8 @@
                         <div class="form-row">
                             <label>联系电话<span class="req">*</span></label>
                             <input class="form-control" name="phone" data-field="2" inputmode="tel"
-                                   maxlength="20" placeholder="手机 / 座机 / 短号 / 国际号码（同名时用于区分）">
+                                   maxlength="20" placeholder="手机 / 座机 / 短号 / 国际号码">
                         </div>
-                        <div class="same-name-hint" data-same-name-hint hidden></div>
                     </form>`,
                 footHtml: `<button type="button" class="btn btn-ghost" data-cancel>取消</button>
                            <button type="submit" form="new-contact-form" class="btn btn-primary" data-save>保存并选用</button>`,
@@ -353,31 +352,7 @@
                     const f = $('form', mask);
                     const nameEl = $('[name="name"]', f);
                     const phoneEl = $('[name="phone"]', f);
-                    const hintEl = $('[data-same-name-hint]', mask);
                     const cancelBtn = $('[data-cancel]', mask);
-                    let hintTimer = null;
-                    let hintSeq = 0;
-
-                    async function refreshSameNameHint() {
-                        const n = nameEl.value.trim();
-                        const my = ++hintSeq;
-                        if (!n) { hintEl.hidden = true; return; }
-                        try {
-                            const res = await apiGet('api/contacts.php?q=' + encodeURIComponent(n));
-                            if (my !== hintSeq) return;
-                            const same = (res.items || []).filter((it) => it.name === n);
-                            if (!same.length) { hintEl.hidden = true; return; }
-                            hintEl.innerHTML = `已有同名联系人（按手机号区分）：${same.map((it) => esc(`${it.name} ${it.phone}`)).join('、')}，请核对手机号避免重复建档`;
-                            hintEl.hidden = false;
-                        } catch {
-                            hintEl.hidden = true;
-                        }
-                    }
-                    nameEl.addEventListener('input', () => {
-                        clearTimeout(hintTimer);
-                        hintTimer = setTimeout(refreshSameNameHint, 200);
-                    });
-                    refreshSameNameHint();
 
                     cancelBtn.addEventListener('click', () => {
                         closeModal();
@@ -723,11 +698,14 @@
             const paidLabel = isOut ? '已收' : '已还';
             const restLabel = isOut ? '待收' : '待还';
             const settled = Number(g.balance_cents) <= 0;
+            const initial = esc((g.contact_name || '?').trim().charAt(0) || '?');
             return `<article class="list-item ${isOut ? 'dir-out' : 'dir-in'}"
                               data-contact-id="${g.contact_id}" data-direction="${g.direction}">
+                <div class="item-avatar">${initial}</div>
                 <div class="item-main">
                     <div class="item-head">
-                        <div class="item-name">${esc(g.contact_name)}<span class="item-phone">${esc(g.contact_phone)}</span></div>
+                        <span class="item-name">${esc(g.contact_name)}</span>
+                        <span class="item-phone">${esc(g.contact_phone)}</span>
                         <span class="dir-tag ${isOut ? 'out' : 'in'}">${isOut ? '借出' : '借入'}</span>
                     </div>
                     <div class="item-line">
@@ -832,7 +810,7 @@
                         <label>对方姓名<span class="req">*</span></label>
                         <div class="suggest-wrap">
                             <input class="form-control" name="contact_name" data-field="1" data-enter-custom="1"
-                                   autocomplete="off" placeholder="输入姓名或手机号联想"
+                                   autocomplete="off" placeholder="姓名或手机号"
                                    value="${esc(contact ? contact.name : '')}">
                             <div class="suggest-list" data-suggest-list hidden></div>
                         </div>
@@ -840,7 +818,6 @@
                             <span>手机号：<b data-chip-phone></b></span>
                             <button type="button" class="link-btn" data-change-contact>更换联系人</button>
                         </div>
-                        <div class="form-hint">同名按手机号区分；↑↓ 选择、回车确认，末尾可直接新增；无匹配按回车新增</div>
                     </div>
                     <div class="form-row">
                         <label>${isOut ? '借出' : '借入'}金额（元）<span class="req">*</span></label>
@@ -856,7 +833,6 @@
                     <div class="form-row" data-pay-note-row hidden>
                         <label>支付方式说明<span class="req">*</span></label>
                         <input class="form-control" name="pay_method_note" data-field="3b" maxlength="50"
-                               placeholder="如：建行尾号 8821、单位食堂代付"
                                value="${esc(loan ? (loan.pay_method_note || '') : '')}">
                     </div>
                     <div class="form-row">
@@ -871,8 +847,7 @@
                     </div>
                     <div class="form-row">
                         <label>备注</label>
-                        <textarea class="form-control" name="note" data-field="6" maxlength="500"
-                                  placeholder="可留空（Shift+Enter 换行）">${esc(loan ? loan.note : '')}</textarea>
+                        <textarea class="form-control" name="note" data-field="6" maxlength="500">${esc(loan ? loan.note : '')}</textarea>
                     </div>
                 </form>`,
             footHtml: `<button type="button" class="btn btn-ghost" data-cancel>取消</button>
@@ -967,14 +942,13 @@
                 <label>对方姓名 / 手机号<span class="req">*</span></label>
                 <div class="suggest-wrap">
                     <input class="form-control" name="contact_search" data-field="1" data-enter-custom="1"
-                           autocomplete="off" placeholder="输入姓名或手机号联想联系人">
+                           autocomplete="off" placeholder="姓名或手机号">
                     <div class="suggest-list" data-contact-suggest hidden></div>
                 </div>
                 <div class="contact-chip" data-contact-chip hidden>
                     <span>手机号：<b data-chip-phone></b></span>
                     <button type="button" class="link-btn" data-change-contact>更换联系人</button>
                 </div>
-                <div class="form-hint">↑↓ 选择、回车确认；仅 1 张单据自动选用，多张单据弹窗选择</div>
             </div>
             <div class="contact-chip" data-loan-chip hidden style="margin:0 0 14px">
                 <span data-loan-chip-text></span>
@@ -1000,7 +974,6 @@
                     <div class="form-row" data-pay-note-row hidden>
                         <label>支付方式说明<span class="req">*</span></label>
                         <input class="form-control" name="pay_method_note" data-field="${needSearch ? '3b' : '2b'}" maxlength="50"
-                               placeholder="如：建行尾号 8821、单位食堂代付"
                                value="${esc(repayment ? (repayment.pay_method_note || '') : '')}">
                     </div>
                     <div class="form-row">
@@ -1010,8 +983,7 @@
                     </div>
                     <div class="form-row">
                         <label>备注</label>
-                        <textarea class="form-control" name="note" data-field="${needSearch ? '5' : '4'}" maxlength="500"
-                                  placeholder="可留空（Shift+Enter 换行）">${esc(repayment ? repayment.note : '')}</textarea>
+                        <textarea class="form-control" name="note" data-field="${needSearch ? '5' : '4'}" maxlength="500">${esc(repayment ? repayment.note : '')}</textarea>
                     </div>
                 </form>`,
             footHtml: `<button type="button" class="btn btn-ghost" data-cancel>取消</button>
@@ -1215,7 +1187,6 @@
     window.AuthGuard.ready.then((status) => {
         if (status !== 'OK') return;
         $('#btn-logout')?.addEventListener('click', () => window.AuthGuard.logout());
-        $('#btn-pay-stats')?.addEventListener('click', () => window.AppUI?.openPayStats?.());
         loadAll().catch((err) => toast(err.message, true));
     });
 
