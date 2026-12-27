@@ -1,0 +1,15 @@
+# 运行时数据（真实账目数据库、口令哈希、备份快照）绝不入库
+/data/*
+!/data/.htaccess
+!/data/index.php
+
+# phpstudy 自带错误页与本地工作区配置
+/error/
+/.workbuddy/
+
+# 编辑器与系统文件
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

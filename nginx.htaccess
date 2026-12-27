@@ -1,0 +1,10 @@
+# phpstudy Nginx 站点 include 片段：禁止直访数据与备份目录
+location ^~ /data/ {
+    deny all;
+    return 403;
+}
+
+location ~* \.(db|db-wal|db-shm|sqlite|sqlite3)$ {
+    deny all;
+    return 403;
+}
